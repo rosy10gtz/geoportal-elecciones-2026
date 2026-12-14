@@ -254,23 +254,28 @@ cp web/.env.example web/.env.local
 
 ## 10. Pendientes y próximos pasos
 
-1. **Crear el repositorio remoto y hacer push** solo con confirmación explícita del usuario.
+1. **Crear el repositorio remoto y hacer push** (en curso; repositorio `geoportal-elecciones-2026`).
 2. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
 3. Activar **GitHub Pages → Source: GitHub Actions** después de subir el repositorio.
-4. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
-5. Evaluar una futura versión con Supabase/PostGIS remoto; por ahora está deshabilitada por la regla local-first.
-6. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
-7. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
+4. Activar **Secret scanning** y **Push protection** en GitHub.
+5. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
+6. **Vercel:** importar el repositorio con Root Directory `web`; definir `DATABASE_URL` (pooler de Supabase, puerto 6543) solo en Environment Variables. La API con `force-static` genera los JSON en el build, así que hay que redesplegar cuando cambien los datos.
+7. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
+8. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
 
 ---
 
 ## 11. Seguridad
 
+- **Auditoría previa al push:** se revisaron los archivos versionados y todo el historial de Git con patrones de tokens de GitHub, claves de Supabase, JWT, claves privadas, AWS, OpenAI, Stripe, Slack y URLs con contraseña. No hay secretos reales; solo marcadores `<usuario>:<token>` en la guía.
 - **No hay credenciales en archivos versionados.** `.env`, `.env.*` y `web/.env.local` están ignorados; solo se versionan los `.env.example`.
 - `.env.supabase` contiene credenciales de Supabase y **no debe subirse**.
 - Las credenciales compartidas por chat deben considerarse **expuestas** hasta que se roten.
 - La API usa `import "server-only"` y el pool solo corre en el servidor.
+- **Vercel:** `DATABASE_URL` se define únicamente en Environment Variables; nunca con prefijo `NEXT_PUBLIC_`. Para Supabase se usa el pooler de transacciones (`6543`) y un rol de solo lectura.
+- `DATABASE_SSL` permite forzar o desactivar SSL cuando el host no se detecta automáticamente.
 - Para una publicación con base remota: RLS para lectura y funciones `SECURITY DEFINER` para escrituras, según `GUIA_GEOPORTAL_A_SENCILLO.md`.
+- Activar en GitHub **Secret scanning** y **Push protection**. GitHub no ejecuta `.env.local` ni `.env.supabase` porque están fuera del repositorio.
 
 ---
 

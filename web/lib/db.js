@@ -11,14 +11,20 @@ export function hayBaseDatos() {
   return Boolean(urlBaseDatos());
 }
 
+function necesitaSsl(url) {
+  const opcion = (process.env.DATABASE_SSL || "").trim().toLowerCase();
+  if (["1", "true", "si", "sí", "require"].includes(opcion)) return true;
+  if (["0", "false", "no", "disable"].includes(opcion)) return false;
+  return /supabase|pooler|amazonaws|neon\.tech|render\.com/i.test(url);
+}
+
 export function obtenerPool() {
   if (!hayBaseDatos()) return null;
   if (globalConPool.__geoportalPool) return globalConPool.__geoportalPool;
 
-  const necesitaSsl = /supabase|pooler|amazonaws|neon\.tech|render\.com/i.test(urlBaseDatos());
   const pool = new Pool({
     connectionString: urlBaseDatos(),
-    ssl: necesitaSsl ? { rejectUnauthorized: false } : undefined,
+    ssl: necesitaSsl(urlBaseDatos()) ? { rejectUnauthorized: false } : undefined,
     max: 4,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 8_000,

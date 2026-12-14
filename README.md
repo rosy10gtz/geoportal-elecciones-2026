@@ -202,25 +202,41 @@ El proyecto usa `output: "export"` y `trailingSlash`, y `web/public/.nojekyll` e
 
 ### Vercel / Netlify
 
-Sitio estático:
+El proyecto Next.js está en `web/`, así que configura **Root Directory: `web`**.
 
-- **Root directory:** `web`
+**Opción A · estático, sin base de datos**
+
 - **Build command:** `npm run build`
 - **Output directory:** `out`
+- No requiere variables de entorno. Usa los JSON versionados en `web/public/data/`.
 
-Si prefieres desplegar la versión con API y PostGIS remoto:
+**Opción B · con PostGIS en Supabase u otra base remota**
 
 - **Build command:** `npm run build:server`
-- **Start command:** `npm start`
-- Configura `DATABASE_URL` en las variables de entorno del proveedor (nunca en el repositorio).
+- **Environment Variables:** `DATABASE_URL` (obligatoria) y, si hace falta, `DATABASE_SSL`.
+- No definas `NEXT_PUBLIC_DATABASE_URL` ni ninguna clave con prefijo `NEXT_PUBLIC_`: todo lo público termina en el navegador.
+- Usa la cadena del **pooler de transacciones** de Supabase (puerto `6543`) para funciones serverless. La conexión directa por `5432` agota conexiones con facilidad.
+- La API `/api/datos/*` usa `force-static`: con `DATABASE_URL` disponible, los JSON se generan **durante el build**. Si cambian los resultados en la base, vuelve a desplegar para refrescarlos.
+- Si `DATABASE_URL` falta o la base no responde al compilar, el build cae automáticamente a `web/public/data/`.
+
+Checklist de Vercel:
+
+1. Importa el repositorio y elige **Root Directory** `web`.
+2. En **Settings → Environment Variables**, agrega `DATABASE_URL` para Production, Preview y Development.
+3. Si usas Supabase, copia la cadena del pooler y no la clave `service_role`; este proyecto no la necesita.
+4. Despliega y verifica la insignia **PostGIS local** o la cabecera `X-Fuente-Datos: postgis` en `/api/datos/catalogo.json`.
+5. Rota cualquier credencial que se haya compartido por chat antes de conectar la base real.
 
 ## Seguridad
 
+- **Auditoría antes de publicar:** se revisaron todos los archivos versionados y todo el historial de Git. No hay tokens, claves privadas ni cadenas de conexión con contraseña; solo aparecen marcadores de ejemplo como `<usuario>:<token>` en la guía.
 - **No hay claves ni tokens en el repositorio.** `.env`, `.env.*` y `web/.env.local` están ignorados por Git; solo se versionan los `.env.example` sin valores.
 - La conexión local vive en `web/.env.local` (`DATABASE_URL`). No la subas.
 - El archivo `.env.supabase` contiene credenciales de Supabase y **no debe subirse**.
 - Las credenciales compartidas por chat deben considerarse expuestas: **rota la `secret key` de Supabase y el token de GitHub** antes de publicar.
+- En GitHub, activa **Settings → Code security → Secret scanning** y **Push protection** para bloquear futuros commits con secretos.
 - La API usa `import "server-only"` y el pool de PostgreSQL solo se ejecuta en el servidor. En una versión publicada, limita la lectura con RLS y usa funciones `SECURITY DEFINER` para escrituras, como indica `GUIA_GEOPORTAL_A_SENCILLO.md`.
+- Una conexión SQL directa no aplica RLS: si publicas la API, usa un rol de base de datos de **solo lectura** para el dashboard.
 
 ## Créditos
 

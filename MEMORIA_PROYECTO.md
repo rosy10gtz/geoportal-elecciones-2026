@@ -243,25 +243,25 @@ cp web/.env.example web/.env.local
 
 ## 9. Estado de Git
 
-- Repositorio inicializado en la rama `main`.
-- Commit inicial: `56f7fab` — «Geoportal electoral 2026: dashboard, PostGIS y exportación estática».
-- **42 archivos** versionados, incluidos el código, las migraciones y `web/public/data`.
+- Repositorio local en la rama `main`, con historial de commits.
+- Remoto: **https://github.com/rosy10gtz/geoportal-elecciones-2026** (público).
+- Rama `main` publicada y rastreando `origin/main`.
+- **43 archivos** versionados, incluidos el código, las migraciones y `web/public/data`.
 - Identidad local configurada: `rosy10gtz <rosy10.gtz@gmail.com>`.
-- Sin remoto configurado y sin push realizado.
-- `web/.env.local` y `.env.supabase` quedan fuera de Git.
+- GitHub Pages habilitado con **Source: GitHub Actions**.
+- `web/.env.local`, `.env.supabase`, `capas/`, `analisis/`, `respaldos/`, `node_modules/`, `.next/` y `out/` quedan fuera de Git.
 
 ---
 
 ## 10. Pendientes y próximos pasos
 
-1. **Crear el repositorio remoto y hacer push** (en curso; repositorio `geoportal-elecciones-2026`).
-2. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
-3. Activar **GitHub Pages → Source: GitHub Actions** después de subir el repositorio.
-4. Activar **Secret scanning** y **Push protection** en GitHub.
-5. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
-6. **Vercel:** importar el repositorio con Root Directory `web`; definir `DATABASE_URL` (pooler de Supabase, puerto 6543) solo en Environment Variables. La API con `force-static` genera los JSON en el build, así que hay que redesplegar cuando cambien los datos.
-7. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
-8. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
+1. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
+2. Activar **Secret scanning** y **Push protection** en GitHub.
+3. Verificar el despliegue de GitHub Pages en cada push a `main`.
+4. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
+5. **Vercel:** importar el repositorio con Root Directory `web`; definir `DATABASE_URL` (pooler de Supabase, puerto 6543) solo en Environment Variables. La API con `force-static` genera los JSON en el build, así que hay que redesplegar cuando cambien los datos.
+6. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
+7. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
 
 ---
 
@@ -294,6 +294,8 @@ cp web/.env.example web/.env.local
 | 13 dic 2026 | Memoria del proyecto y documentación actualizada |
 | 13 dic 2026 | Commit inicial `56f7fab` en la rama `main` |
 | 13 dic 2026 | Pestaña **Más votados** (alcalde y prefecto con más votos) y ranking por dignidad |
+| 13 dic 2026 | Auditoría de secretos en el árbol y el historial; documentación de Vercel y `DATABASE_SSL` |
+| 13 dic 2026 | Repositorio publicado en GitHub y GitHub Pages habilitado con Actions |
 
 ---
 

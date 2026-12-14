@@ -12,6 +12,7 @@ La bitácora de decisiones, validaciones y pendientes está en [`MEMORIA_PROYECT
 - Cuatro lecturas del mapa: **organización ganadora**, **participación**, **actas pendientes** y **margen de victoria**.
 - **Detalle por territorio**: ganador, segundo lugar, margen, participación, actas, electores, votos válidos, nulos/blancos y todos los candidatos.
 - **Ranking de organizaciones** por alcaldías/provincias ganadas o por votos. Al hacer clic se resalta en el mapa.
+- **Más votados**: el alcalde y el prefecto con más votos absolutos, con un ranking por dignidad y acceso directo al detalle.
 - **Carreras más reñidas** y tabla completa con búsqueda y ordenamiento.
 - Diseño responsive. Funciona como sitio 100 % estático y, en local, puede leer los datos directamente desde **PostGIS**.
 
@@ -93,7 +94,8 @@ npm start
 │   │   └── …                     # páginas del App Router
 │   ├── components/
 │   │   ├── Dashboard.jsx         # estado, KPIs, tablas y paneles
-│   │   └── ElectionMap.jsx       # mapa Leaflet
+│   │   ├── ElectionMap.jsx       # mapa Leaflet
+│   │   └── MasVotados.jsx        # pestaña de alcalde y prefecto más votados
 │   ├── lib/
 │   │   ├── colors.js             # escalas de color y leyendas
 │   │   ├── db.js                 # pool de PostgreSQL

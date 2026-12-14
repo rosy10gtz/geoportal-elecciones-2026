@@ -90,6 +90,7 @@ Tamaño aproximado: **2,17 MB**.
 ### 4.3 Dashboard
 
 - `web/components/Dashboard.jsx`: KPIs, pestañas por dignidad, tabla ordenable y buscable, panel de detalle, organizaciones y carreras reñidas.
+- `web/components/MasVotados.jsx`: pestaña con el alcalde y el prefecto más votados y ranking por votos absolutos.
 - `web/components/ElectionMap.jsx`: mapa Leaflet con Canvas, coropletas por organización, participación, actas pendientes y margen.
 - `web/lib/colors.js`: escalas, leyendas y formato.
 - `web/app/globals.css`: diseño responsive.
@@ -102,6 +103,7 @@ Tamaño aproximado: **2,17 MB**.
 - 222 filas para alcaldes y 23 para prefectos.
 - Cambio de pestaña, cambio de métrica, búsqueda y filtro por organización funcionando.
 - Clic en el mapa y en filas de la tabla abre el detalle correcto.
+- Pestaña **Más votados** probada: muestra Pabel Muñoz (Quito, 567.245) y Andrés Guschmer (Guayas, 755.973); el ranking por prefectos abre el detalle de Guayas en el mapa sin errores de consola.
 - Sin desbordamiento horizontal en ancho reducido (~846 px).
 
 ### 4.5 PostGIS local
@@ -157,6 +159,7 @@ Vistas creadas: `vw_territorios`, `vw_mapa_alcalde`, `vw_mapa_prefecto`.
 │   ├── app/api/datos/[archivo]/route.js
 │   ├── components/Dashboard.jsx
 │   ├── components/ElectionMap.jsx
+│   ├── components/MasVotados.jsx
 │   ├── lib/colors.js
 │   ├── lib/db.js
 │   ├── lib/datasets.js
@@ -285,6 +288,7 @@ cp web/.env.example web/.env.local
 | 13 dic 2026 | Exportación estática y modo servidor validados |
 | 13 dic 2026 | Memoria del proyecto y documentación actualizada |
 | 13 dic 2026 | Commit inicial `56f7fab` en la rama `main` |
+| 13 dic 2026 | Pestaña **Más votados** (alcalde y prefecto con más votos) y ranking por dignidad |
 
 ---
 

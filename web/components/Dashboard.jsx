@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ElectionMap from "./ElectionMap";
+import MasVotados from "./MasVotados";
 import {
   METRICS,
   buildLegend,
@@ -90,6 +91,7 @@ export default function Dashboard() {
   const [catalogo, setCatalogo] = useState(null);
   const [cache, setCache] = useState({});
   const [key, setKey] = useState(DEFAULT_KEY);
+  const [vista, setVista] = useState("resultados");
   const [metric, setMetric] = useState("org");
   const [selectedId, setSelectedId] = useState(null);
   const [orgFocus, setOrgFocus] = useState(null);
@@ -99,6 +101,32 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const cacheRef = useRef({});
+  const pendientesRef = useRef({});
+  const seleccionPendienteRef = useRef(null);
+
+  const cargarDignidad = useCallback(async (dignidad) => {
+    if (cacheRef.current[dignidad]) return cacheRef.current[dignidad];
+    if (pendientesRef.current[dignidad]) return pendientesRef.current[dignidad];
+    const promesa = (async () => {
+      const [mapa, tops, detalle, orgs, resumen] = await Promise.all([
+        getJson(`mapa_${dignidad}.geojson`),
+        getJson(`tops_${dignidad}.json`),
+        getJson(`detalle_${dignidad}.json`),
+        getJson(`organizaciones_${dignidad}.json`),
+        getJson(`resumen_${dignidad}.json`),
+      ]);
+      const paquete = { mapa, tops, detalle, orgs, resumen };
+      cacheRef.current[dignidad] = paquete;
+      setCache({ ...cacheRef.current });
+      return paquete;
+    })();
+    pendientesRef.current[dignidad] = promesa;
+    try {
+      return await promesa;
+    } finally {
+      delete pendientesRef.current[dignidad];
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -121,34 +149,38 @@ export default function Dashboard() {
     let alive = true;
     if (cacheRef.current[key]) {
       setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
     setError(null);
-    (async () => {
-      const [mapa, tops, detalle, orgs, resumen] = await Promise.all([
-        getJson(`mapa_${key}.geojson`),
-        getJson(`tops_${key}.json`),
-        getJson(`detalle_${key}.json`),
-        getJson(`organizaciones_${key}.json`),
-        getJson(`resumen_${key}.json`),
-      ]);
-      if (!alive) return;
-      cacheRef.current[key] = { mapa, tops, detalle, orgs, resumen };
-      setCache({ ...cacheRef.current });
-      setLoading(false);
-    })().catch((e) => {
-      if (!alive) return;
-      setError(e.message);
-      setLoading(false);
-    });
+    cargarDignidad(key)
+      .then(() => {
+        if (alive) setLoading(false);
+      })
+      .catch((e) => {
+        if (!alive) return;
+        setError(e.message);
+        setLoading(false);
+      });
     return () => {
       alive = false;
     };
-  }, [key]);
+  }, [key, cargarDignidad]);
+
+  // La pestaña "Más votados" compara alcaldes y prefectos: carga ambas dignidades.
+  useEffect(() => {
+    if (vista !== "mas_votados" || !catalogo) return;
+    const claves = Object.keys(catalogo.dignidades || {});
+    claves.forEach((dignidad) => {
+      if (!cacheRef.current[dignidad]) cargarDignidad(dignidad).catch(() => {});
+    });
+  }, [vista, catalogo, cargarDignidad]);
 
   useEffect(() => {
-    setSelectedId(null);
+    const pendiente = seleccionPendienteRef.current;
+    seleccionPendienteRef.current = null;
+    setSelectedId(pendiente ?? null);
     setOrgFocus(null);
     setSearch("");
     setSort({ key: "votos", dir: "desc" });
@@ -173,6 +205,24 @@ export default function Dashboard() {
       document.getElementById("mapa")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, []);
+
+  const abrirEnMapa = useCallback(
+    (dignidad, id) => {
+      setVista("resultados");
+      if (dignidad !== key) {
+        seleccionPendienteRef.current = id;
+        setKey(dignidad);
+      } else {
+        setSelectedId(id);
+      }
+      if (typeof window !== "undefined") {
+        setTimeout(() => {
+          document.getElementById("mapa")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      }
+    },
+    [key]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -228,6 +278,15 @@ export default function Dashboard() {
   }
 
   const tabKeys = catalogo ? Object.keys(catalogo.dignidades) : [];
+  const datosPorDignidad = useMemo(() => {
+    const salida = {};
+    for (const [dignidad, paquete] of Object.entries(cache)) {
+      salida[dignidad] = paquete?.tops || [];
+    }
+    return salida;
+  }, [cache]);
+  const cargandoMasVotados =
+    !!catalogo && tabKeys.some((dignidad) => !cache[dignidad]);
   const leader = resumen?.org_top;
   const tabTitle = catalogo?.dignidades?.[key]?.titulo || "Resultados";
   const mapNote =
@@ -283,18 +342,32 @@ export default function Dashboard() {
             </p>
           </div>
           {tabKeys.length > 0 && (
-            <div className="tabs" role="tablist" aria-label="Dignidades">
-              {tabKeys.map((k) => (
-                <button
-                  key={k}
-                  role="tab"
-                  aria-selected={key === k}
-                  className={`tab${key === k ? " active" : ""}`}
-                  onClick={() => setKey(k)}
-                >
-                  {catalogo.dignidades[k].titulo}
-                </button>
-              ))}
+            <div className="tabs" role="tablist" aria-label="Vistas">
+              {tabKeys.map((k) => {
+                const activo = vista === "resultados" && key === k;
+                return (
+                  <button
+                    key={k}
+                    role="tab"
+                    aria-selected={activo}
+                    className={`tab${activo ? " active" : ""}`}
+                    onClick={() => {
+                      setVista("resultados");
+                      setKey(k);
+                    }}
+                  >
+                    {catalogo.dignidades[k].titulo}
+                  </button>
+                );
+              })}
+              <button
+                role="tab"
+                aria-selected={vista === "mas_votados"}
+                className={`tab${vista === "mas_votados" ? " active" : ""}`}
+                onClick={() => setVista("mas_votados")}
+              >
+                Más votados
+              </button>
             </div>
           )}
         </section>
@@ -313,17 +386,20 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
-        ) : !catalogo || !current || (loading && !current) ? (
-          <div className="card">
-            <div className="loading" style={{ minHeight: 320 }}>
-              <div>
-                <div className="spinner" />
-                Cargando resultados…
-              </div>
-            </div>
-          </div>
         ) : (
           <>
+            <div hidden={vista !== "resultados"}>
+              {!catalogo || !current || (loading && !current) ? (
+                <div className="card">
+                  <div className="loading" style={{ minHeight: 320 }}>
+                    <div>
+                      <div className="spinner" />
+                      Cargando resultados…
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
             <section className="kpis">
               <Kpi
                 label="Territorios"
@@ -736,6 +812,18 @@ export default function Dashboard() {
                 Fuente: {catalogo.fuente}. Datos preliminares del {catalogo.corte}. No incluye todas las dignidades.
               </div>
             </section>
+                </>
+              )}
+            </div>
+            {vista === "mas_votados" && catalogo && (
+              <MasVotados
+                catalogo={catalogo}
+                datos={datosPorDignidad}
+                cargando={cargandoMasVotados}
+                error={null}
+                onAbrir={abrirEnMapa}
+              />
+            )}
           </>
         )}
 

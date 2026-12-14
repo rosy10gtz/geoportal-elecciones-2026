@@ -1,7 +1,7 @@
 # Memoria del proyecto · Geoportal electoral Ecuador 2026
 
 **Última actualización:** 13 de diciembre de 2026
-**Estado:** dashboard funcional en local, datos cargados en PostGIS y repositorio preparado para GitHub (sin commit inicial todavía).
+**Estado:** dashboard funcional en local, datos cargados en PostGIS y repositorio con commit inicial en Git (pendiente de remoto).
 
 Este documento guarda el avance, las decisiones técnicas, los resultados de las validaciones y los pendientes. No contiene credenciales.
 
@@ -241,27 +241,23 @@ cp web/.env.example web/.env.local
 ## 9. Estado de Git
 
 - Repositorio inicializado en la rama `main`.
-- **Sin commits todavía.**
-- Archivos nuevos/modificados preparados para el primer commit, entre ellos:
-  - `README.md`, `LICENSE`, `.gitignore`, `.env.example`
-  - `scripts/`, `db/migrations/`, `requirements.txt`
-  - `web/` completo (código y `web/public/data`)
-  - `.github/workflows/pages.yml`
+- Commit inicial: `56f7fab` — «Geoportal electoral 2026: dashboard, PostGIS y exportación estática».
+- **42 archivos** versionados, incluidos el código, las migraciones y `web/public/data`.
+- Identidad local configurada: `rosy10gtz <rosy10.gtz@gmail.com>`.
+- Sin remoto configurado y sin push realizado.
 - `web/.env.local` y `.env.supabase` quedan fuera de Git.
-- No hay `user.name` ni `user.email` configurados en el repositorio, por eso aún no se creó el commit.
 
 ---
 
 ## 10. Pendientes y próximos pasos
 
-1. **Configurar identidad de Git y hacer el commit inicial** (local).
-2. **Crear el repositorio remoto y hacer push** solo con confirmación explícita del usuario.
-3. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
-4. Activar **GitHub Pages → Source: GitHub Actions** después de subir el repositorio.
-5. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
-6. Evaluar una futura versión con Supabase/PostGIS remoto; por ahora está deshabilitada por la regla local-first.
-7. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
-8. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
+1. **Crear el repositorio remoto y hacer push** solo con confirmación explícita del usuario.
+2. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
+3. Activar **GitHub Pages → Source: GitHub Actions** después de subir el repositorio.
+4. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
+5. Evaluar una futura versión con Supabase/PostGIS remoto; por ahora está deshabilitada por la regla local-first.
+6. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
+7. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
 
 ---
 
@@ -288,6 +284,7 @@ cp web/.env.example web/.env.local
 | 13 dic 2026 | API PostGIS con respaldo estático y paridad total con los JSON |
 | 13 dic 2026 | Exportación estática y modo servidor validados |
 | 13 dic 2026 | Memoria del proyecto y documentación actualizada |
+| 13 dic 2026 | Commit inicial `56f7fab` en la rama `main` |
 
 ---
 

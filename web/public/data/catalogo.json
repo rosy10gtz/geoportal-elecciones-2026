@@ -1,0 +1,27 @@
+{
+  "titulo": "Elecciones Seccionales 2026",
+  "subtitulo": "Alcaldes y prefectos · resultados preliminares",
+  "fuente": "Consejo Nacional Electoral (CNE)",
+  "fuente_url": "https://elecciones.cne.gob.ec/",
+  "corte": "1 de diciembre de 2026, 08:55",
+  "generado": "2026-12-14T00:01:22+00:00",
+  "nota": "Resultados preliminares. No incluye todas las dignidades.",
+  "dignidades": {
+    "alcalde_canton": {
+      "titulo": "Alcaldes por cantón",
+      "dignidad": "Alcalde",
+      "nivel": "CANTON",
+      "territorios": 222,
+      "con_poligono": 221,
+      "nota": "221 de 222 cantones tienen polígono: Sevilla Don Bosco no está en la cartografía."
+    },
+    "prefecto_provincia": {
+      "titulo": "Prefectos por provincia",
+      "dignidad": "Prefecto",
+      "nivel": "PROVINCIA",
+      "territorios": 23,
+      "con_poligono": 23,
+      "nota": "23 provincias con elección de prefecto. Galápagos no elige prefecto."
+    }
+  }
+}

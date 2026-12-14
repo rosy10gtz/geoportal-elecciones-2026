@@ -1,0 +1,21 @@
+{
+  "name": "geoportal-elecciones-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geoportal interactivo de resultados de las elecciones seccionales 2026 (Ecuador)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "STATIC_EXPORT=1 next build",
+    "build:server": "next build",
+    "start": "next start",
+    "datos": "python3 ../scripts/generar_datos_web.py"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "next": "^15.5.29",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  }
+}

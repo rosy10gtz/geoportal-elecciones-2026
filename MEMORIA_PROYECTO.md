@@ -1,7 +1,7 @@
 # Memoria del proyecto · Geoportal electoral Ecuador 2026
 
-**Última actualización:** 13 de diciembre de 2026
-**Estado:** dashboard funcional en local, datos cargados en PostGIS y repositorio con commit inicial en Git (pendiente de remoto).
+**Última actualización:** 20 de diciembre de 2026
+**Estado:** dashboard publicado en GitHub Pages, repositorio sincronizado con GitHub y servidor de desarrollo reiniciado en `http://localhost:3000`. Datos cargados en PostGIS local; despliegue futuro en Vercel pendiente de credenciales.
 
 Este documento guarda el avance, las decisiones técnicas, los resultados de las validaciones y los pendientes. No contiene credenciales.
 
@@ -35,7 +35,7 @@ Restricciones acordadas:
 | API `/api/datos/*` desde PostGIS | Completada, con respaldo estático |
 | Exportación estática para GitHub Pages | Completada |
 | README, licencia y flujo de GitHub Actions | Completados |
-| Commit inicial y publicación | Pendiente |
+| Commit inicial y publicación | Completado: repositorio público y GitHub Pages activo |
 
 El dashboard funciona de dos maneras equivalentes:
 
@@ -140,6 +140,9 @@ Vistas creadas: `vw_territorios`, `vw_mapa_alcalde`, `vw_mapa_prefecto`.
 - `npm run build:server` + `npm start` sirve la versión con API; probado en el puerto 3100 con cabecera `X-Fuente-Datos: postgis`.
 - `.github/workflows/pages.yml` calcula la ruta base y publica `web/out` en GitHub Pages.
 - `.nojekyll` incluido en `web/public`.
+- Sitio publicado: **https://rosy10gtz.github.io/geoportal-elecciones-2026/**. Verificado en vivo: HTML `200`, chunks JS `200`, `/data/tops_alcalde_canton.json` y `/data/mapa_alcalde_canton.geojson` `200`.
+- GitHub Pages activado por API con `build_type: workflow`, rama `main`; dos ejecuciones del flujo terminaron en `success`.
+- Metadatos del repositorio: homepage apuntando al sitio y topics `elecciones`, `ecuador`, `geoportal`, `nextjs`, `postgis`, `leaflet`.
 
 ---
 
@@ -202,6 +205,10 @@ cd web && npm run build:server && npm start
 
 # Previsualizar el estático
 cd web && npx serve out
+
+# Detener los servidores locales
+pkill -f "next dev"        # puerto 3000
+pkill -f "http.server"     # puertos 4173/4174
 ```
 
 Configuración local (ignorada por Git):
@@ -243,12 +250,15 @@ cp web/.env.example web/.env.local
 
 ## 9. Estado de Git
 
-- Repositorio local en la rama `main`, con historial de commits.
+- Repositorio local en la rama `main`, sin cambios pendientes y rastreando `origin/main`.
 - Remoto: **https://github.com/rosy10gtz/geoportal-elecciones-2026** (público).
-- Rama `main` publicada y rastreando `origin/main`.
+- Último commit publicado: `18c5b74` — «Evitar cadenas con contraseña en el ejemplo de entorno».
+- Historial: `d215062` (memoria), `7e1038b` (pestaña Más votados), `fd1c95b` (Vercel y auditoría), `18c5b74` (ejemplo de entorno).
 - **43 archivos** versionados, incluidos el código, las migraciones y `web/public/data`.
 - Identidad local configurada: `rosy10gtz <rosy10.gtz@gmail.com>`.
-- GitHub Pages habilitado con **Source: GitHub Actions**.
+- GitHub Pages habilitado con **Source: GitHub Actions**: https://rosy10gtz.github.io/geoportal-elecciones-2026/.
+- Autenticación hecha con GitHub CLI temporal v2.107.0 (device flow, sin token pegado en el chat); se ampliaron los scopes a `gist`, `read:org`, `repo`, `workflow`.
+- Token guardado en el llavero de macOS (`osxkeychain`); se retiraron de `~/.gitconfig` los helpers que apuntaban al CLI temporal. `git fetch`/`push` funcionan sin ese binario.
 - `web/.env.local`, `.env.supabase`, `capas/`, `analisis/`, `respaldos/`, `node_modules/`, `.next/` y `out/` quedan fuera de Git.
 
 ---
@@ -256,18 +266,17 @@ cp web/.env.example web/.env.local
 ## 10. Pendientes y próximos pasos
 
 1. **Rotar credenciales expuestas**: clave secreta de Supabase y token de GitHub compartidos por chat.
-2. Activar **Secret scanning** y **Push protection** en GitHub.
-3. Verificar el despliegue de GitHub Pages en cada push a `main`.
-4. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
-5. **Vercel:** importar el repositorio con Root Directory `web`; definir `DATABASE_URL` (pooler de Supabase, puerto 6543) solo en Environment Variables. La API con `force-static` genera los JSON en el build, así que hay que redesplegar cuando cambien los datos.
-6. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
-7. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
+2. **Vercel:** importar el repositorio con Root Directory `web`; definir `DATABASE_URL` (pooler de Supabase, puerto 6543) solo en Environment Variables. La API con `force-static` genera los JSON en el build, así que hay que redesplegar cuando cambien los datos.
+3. Decidir si se corrige la asignación de las tres parroquias en la cartografía.
+4. Opcional: añadir pruebas automatizadas de paridad API vs. JSON y de la interfaz.
+5. Opcional: incluir mapas parroquiales y otras dignidades (concejalías, juntas parroquiales).
 
 ---
 
 ## 11. Seguridad
 
-- **Auditoría previa al push:** se revisaron los archivos versionados y todo el historial de Git con patrones de tokens de GitHub, claves de Supabase, JWT, claves privadas, AWS, OpenAI, Stripe, Slack y URLs con contraseña. No hay secretos reales; solo marcadores `<usuario>:<token>` en la guía.
+- **Auditoría previa y posterior al push:** se revisaron los archivos versionados y todo el historial de Git con patrones de tokens de GitHub, claves de Supabase, JWT, claves privadas, AWS, OpenAI, Stripe, Slack y URLs con contraseña. No hay secretos reales.
+- **Verificación en GitHub:** se clonó el repositorio público y se reescaneó: `LIMPIO`. Solo hay dos `.env.example` con marcadores genéricos (`USUARIO`, `HOST`) y sin contraseñas. El marcador `<usuario>:<token>` de la guía es documentación, no una credencial.
 - **No hay credenciales en archivos versionados.** `.env`, `.env.*` y `web/.env.local` están ignorados; solo se versionan los `.env.example`.
 - `.env.supabase` contiene credenciales de Supabase y **no debe subirse**.
 - Las credenciales compartidas por chat deben considerarse **expuestas** hasta que se roten.
@@ -275,7 +284,8 @@ cp web/.env.example web/.env.local
 - **Vercel:** `DATABASE_URL` se define únicamente en Environment Variables; nunca con prefijo `NEXT_PUBLIC_`. Para Supabase se usa el pooler de transacciones (`6543`) y un rol de solo lectura.
 - `DATABASE_SSL` permite forzar o desactivar SSL cuando el host no se detecta automáticamente.
 - Para una publicación con base remota: RLS para lectura y funciones `SECURITY DEFINER` para escrituras, según `GUIA_GEOPORTAL_A_SENCILLO.md`.
-- Activar en GitHub **Secret scanning** y **Push protection**. GitHub no ejecuta `.env.local` ni `.env.supabase` porque están fuera del repositorio.
+- **Secret scanning y Push protection activados** en GitHub (verificado vía API). GitHub no ejecuta `.env.local` ni `.env.supabase` porque están fuera del repositorio.
+- El token de GitHub vive solo en el llavero de macOS; no quedan helpers en `~/.gitconfig` que dependan de rutas temporales.
 
 ---
 
@@ -296,6 +306,9 @@ cp web/.env.example web/.env.local
 | 13 dic 2026 | Pestaña **Más votados** (alcalde y prefecto con más votos) y ranking por dignidad |
 | 13 dic 2026 | Auditoría de secretos en el árbol y el historial; documentación de Vercel y `DATABASE_SSL` |
 | 13 dic 2026 | Repositorio publicado en GitHub y GitHub Pages habilitado con Actions |
+| 13 dic 2026 | Push de `18c5b74`, clon de verificación limpio, Pages y dos flujos en `success` |
+| 20 dic 2026 | Los servidores locales se detuvieron al reiniciar la sesión; se reinicia `npm run dev` en `localhost:3000` (`200`) |
+| 20 dic 2026 | Memoria actualizada con estado publicado, seguridad, Git y solución de problemas |
 
 ---
 
@@ -309,3 +322,5 @@ cp web/.env.example web/.env.local
 | `password authentication failed` | Usuario o URL incorrectos | Ajustar `DATABASE_URL`; la base local no usa contraseña |
 | La API devuelve datos viejos | Caché del proceso o de los JSON | Reiniciar `npm run dev`; regenerar `web/public/data` |
 | GitHub Pages muestra 404 en assets | Falta la ruta base | Compilar con `NEXT_PUBLIC_BASE_PATH=/nombre-repositorio` |
+| `localhost:3000` no carga / «Se conectó pero no responde» | El proceso `next dev` fue detenido al reiniciar la sesión; no hay nadie escuchando en el puerto | Comprobar con `lsof -nP -iTCP:3000 -sTCP:LISTEN`; si está vacío, `cd web && npm run dev` y esperar «Ready in…» |
+| Servidor estático caído en `4173`/`4174` | Igual: el proceso de `http.server` fue cancelado | `cd web && python3 -m http.server 4174 --directory out` |
